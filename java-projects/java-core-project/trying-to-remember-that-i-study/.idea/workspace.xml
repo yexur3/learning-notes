@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="3319150c-be21-4aea-8a08-e7ccd93b9e4d" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/untitled/src/practiceWithSets/Main11.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="3319150c-be21-4aea-8a08-e7ccd93b9e4d" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -44,6 +41,7 @@
   "keyToString": {
     "Application.Main.executor": "Run",
     "Application.Main10.executor": "Run",
+    "Application.Main11.executor": "Run",
     "Application.Main2.executor": "Run",
     "Application.Main3.executor": "Run",
     "Application.Main4.executor": "Run",
@@ -172,7 +170,7 @@
       <workItem from="1795439524678" duration="40000" />
       <workItem from="1795541121136" duration="421000" />
       <workItem from="1795542413355" duration="942000" />
-      <workItem from="1795559639768" duration="2145000" />
+      <workItem from="1795559639768" duration="2445000" />
     </task>
     <servers />
   </component>
