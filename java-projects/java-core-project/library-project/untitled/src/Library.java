@@ -1,12 +1,12 @@
-import java.util.HashMap;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 
 public class Library {
 
     private Map<String, Book> map;
     private final LRUCache<String, Book> recentlyViewed = new LRUCache<>(3);
+    private final TreeSet<Book> tree = new TreeSet<>(Comparator.comparing(Book::getYear)
+                        .thenComparing(Comparator.naturalOrder()));
+    private final ArrayDeque<String> addHistory = new ArrayDeque<>();
 
     public Library() {
         this.map = new HashMap<>();
@@ -14,6 +14,8 @@ public class Library {
 
     public void addBook(Book book) {
         map.put(book.getIsbn(), book);
+        tree.add(book);
+        addHistory.push(book.getIsbn());
     }
 
     public Optional<Book> findByIsbn(String isbn){
@@ -30,6 +32,23 @@ public class Library {
         recentlyViewed.put(isbn, book.get());
 
         return book.get();
+    }
+
+    public Optional<Book> undoLastAdd() {
+        if (addHistory.isEmpty()) {
+            return Optional.empty();
+        }
+
+        String isbn = addHistory.pop();
+        Book book = map.remove(isbn);
+
+        tree.remove(book);
+
+        return Optional.of(book);
+    }
+
+    public LRUCache<String, Book> getCache() {
+        return recentlyViewed;
     }
 
 }
