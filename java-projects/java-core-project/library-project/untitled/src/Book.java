@@ -50,4 +50,8 @@ public class Book implements Comparable<Book>{
         return new Book(isbn, title, author, year);
     }
 
+    public String getIsbn() {
+        return isbn;
+    }
+
 }
