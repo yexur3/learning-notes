@@ -12,10 +12,18 @@ public class Library {
         this.map = new HashMap<>();
     }
 
-    public void addBook(Book book) {
-        map.put(book.getIsbn(), book);
-        tree.add(book);
-        addHistory.push(book.getIsbn());
+    public boolean addBook(Book book) {
+        if (map.putIfAbsent(book.getIsbn(), book) != null) {
+
+            return false;
+
+        } else {
+
+            tree.add(book);
+            addHistory.push(book.getIsbn());
+            return true;
+
+        }
     }
 
     public Optional<Book> findByIsbn(String isbn){
@@ -42,6 +50,7 @@ public class Library {
         String isbn = addHistory.pop();
         Book book = map.remove(isbn);
 
+        recentlyViewed.remove(isbn);
         tree.remove(book);
 
         return Optional.of(book);
