@@ -10,9 +10,16 @@ public class Main {
         lb.addBook(b1);
         lb.addBook(b2);
         lb.addBook(b3);
-        System.out.println(lb.view("ss1"));
         lb.addBook(b4);
 
+        lb.view(b1.getIsbn());
+        lb.view(b2.getIsbn());
+        lb.view(b3.getIsbn());
+        lb.view(b1.getIsbn());
+        lb.view(b4.getIsbn());
+
         System.out.println(lb.getCache());
+
+        lb.printBooks();
     }
 }

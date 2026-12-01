@@ -2,11 +2,13 @@ import java.util.*;
 
 public class Library {
 
-    private Map<String, Book> map;
+    private final Map<String, Book> map;
     private final LRUCache<String, Book> recentlyViewed = new LRUCache<>(3);
     private final TreeSet<Book> tree = new TreeSet<>(Comparator.comparing(Book::getYear)
                         .thenComparing(Comparator.naturalOrder()));
     private final ArrayDeque<String> addHistory = new ArrayDeque<>();
+
+    private final Map<String, Queue<String>> waitlist = new HashMap<>();
 
     public Library() {
         this.map = new HashMap<>();
@@ -58,6 +60,24 @@ public class Library {
 
     public LRUCache<String, Book> getCache() {
         return recentlyViewed;
+    }
+
+    public void printBooks() {
+        for (var book : tree) {
+            System.out.println(book);
+        }
+    }
+
+    public void joinWaitlist(String isbn, String reader) {
+        waitlist.computeIfAbsent(isbn, k -> new ArrayDeque<>()).offer(reader);
+    }
+
+    public Optional<String> nextWaiting(String isbn) {
+        if (waitlist.get(isbn) == null || waitlist.get(isbn).isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(waitlist.get(isbn).poll());
     }
 
 }
