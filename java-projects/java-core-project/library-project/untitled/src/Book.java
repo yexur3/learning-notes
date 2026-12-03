@@ -54,6 +54,16 @@ public class Book implements Comparable<Book>{
         return isbn;
     }
 
-    public int getYear() {return year;}
+    public int getYear() {
+        return year;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
 
 }

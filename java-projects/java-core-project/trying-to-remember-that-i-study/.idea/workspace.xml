@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="3319150c-be21-4aea-8a08-e7ccd93b9e4d" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/untitled/src/LRUcache_practice/Main11.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/untitled/src/TreeMapPractice/Main12.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="3319150c-be21-4aea-8a08-e7ccd93b9e4d" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -179,6 +175,7 @@
       <workItem from="1795559639768" duration="2673000" />
       <workItem from="1795638096296" duration="2950000" />
       <workItem from="1795686955596" duration="14000" />
+      <workItem from="1796321341033" duration="11000" />
     </task>
     <servers />
   </component>

@@ -1,4 +1,6 @@
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class Library {
 
@@ -78,6 +80,37 @@ public class Library {
         }
 
         return Optional.ofNullable(waitlist.get(isbn).poll());
+    }
+
+    public List<Book> sortedBy(Comparator<Book> c) {
+        return map.values().stream()
+                .sorted(c).toList();
+    }
+
+    public Optional<Book> oldestBook() {
+        return map.values().stream()
+                .max(Comparator.comparing(Book::getYear));
+    }
+
+    public Map<String, List<Book>> groupByAuthor() {
+        return map.values().stream()
+                .collect(Collectors.groupingBy(Book::getAuthor));
+    }
+
+    public List<Book> filter(Predicate<Book> p) {
+        return map.values().stream()
+                .filter(p).toList();
+    }
+
+    public double averageYear() {
+        return map.values().stream()
+                .mapToInt(Book::getYear)
+                .average()
+                .orElse(0.0);
+    }
+
+    public static <T extends Comparable<T>> T maxOf(Collection<? extends T> items) {
+        
     }
 
 }
