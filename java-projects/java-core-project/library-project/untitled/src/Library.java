@@ -110,7 +110,7 @@ public class Library {
     }
 
     public static <T extends Comparable<T>> T maxOf(Collection<? extends T> items) {
-        
+
     }
 
 }
