@@ -5,17 +5,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.awt.print.Book;
+
 @RestController
 @RequestMapping("/movies")
 public class Controller {
 
     private final MovieService movieService;
     private final RateLimiterService rateLimiterService;
+    private final TicketBookingService ticketBookingService;
 
     public Controller(MovieService movieService,
-                      RateLimiterService rateLimiterService) {
+                      RateLimiterService rateLimiterService, TicketBookingService ticketBookingService) {
         this.movieService = movieService;
         this.rateLimiterService = rateLimiterService;
+        this.ticketBookingService = ticketBookingService;
     }
 
     @GetMapping("/{id}")
@@ -36,6 +40,17 @@ public class Controller {
     @DeleteMapping("/{id}")
     public void deleteMovie(@PathVariable Long id) {
         movieService.deleteMovie(id);
+    }
+
+    @PostMapping("/{id}/book")
+    public ResponseEntity<String> bookTicket(@PathVariable Long id){
+        boolean success = ticketBookingService.bookLastTicket(id);
+
+        if (!success) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("This ticket is already in purchasing by another user. Try again later");
+        }
+        return ResponseEntity.ok("Ticket successfully booked");
     }
 
 }
