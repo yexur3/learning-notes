@@ -2,10 +2,9 @@ package com.example.backendPractice.controller;
 
 import com.example.backendPractice.dto.EventDto;
 import com.example.backendPractice.service.EventService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/events")
@@ -20,6 +19,14 @@ public class EventController {
     @GetMapping("/{id}")
     public EventDto getEventById(@PathVariable Long id){
         return eventService.getEventById(id);
+    }
+
+    @PutMapping
+    public ResponseEntity<?> updateEvent(@RequestBody EventDto eventDto) {
+        eventService.updateEvent(eventDto);
+        return ResponseEntity.status(HttpStatus.OK).body(
+                "Event update successfully"
+        );
     }
 
 }

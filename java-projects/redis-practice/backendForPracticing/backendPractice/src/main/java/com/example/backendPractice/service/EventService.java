@@ -2,6 +2,8 @@ package com.example.backendPractice.service;
 
 import com.example.backendPractice.dto.EventDto;
 import jakarta.annotation.PostConstruct;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,11 @@ public class EventService {
     public EventDto getEventById(Long id) {
         simulateQueryToDatabase();
         return database.get(id);
+    }
+
+    @CachePut(value = "events", key = "#event.id()")
+    public void updateEvent(EventDto event) {
+        database.put(event.getId(), event);
     }
 
     public void simulateQueryToDatabase() {
