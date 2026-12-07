@@ -29,4 +29,12 @@ public class EventController {
         );
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<EventDto> deleteEvent(@PathVariable Long id) {
+        EventDto eventDto = eventService.deleteEvent(id);
+        return ResponseEntity.status(HttpStatus.OK).body(
+                eventDto
+        );
+    }
+
 }

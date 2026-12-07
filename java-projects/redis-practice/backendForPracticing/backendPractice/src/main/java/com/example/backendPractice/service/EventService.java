@@ -33,6 +33,11 @@ public class EventService {
         database.put(event.getId(), event);
     }
 
+    @CacheEvict(value = "events", key = "#id")
+    public EventDto deleteEvent(Long id) {
+         return database.remove(id);
+    }
+
     public void simulateQueryToDatabase() {
         try {
             Thread.sleep(1500);
