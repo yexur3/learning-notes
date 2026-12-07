@@ -1,5 +1,6 @@
 package com.example.backendPractice.controller;
 
+import com.example.backendPractice.RedisLimiterService;
 import com.example.backendPractice.dto.EventDto;
 import com.example.backendPractice.service.EventService;
 import org.springframework.http.HttpStatus;
@@ -11,9 +12,11 @@ import org.springframework.web.bind.annotation.*;
 public class EventController {
 
     private final EventService eventService;
+    private final RedisLimiterService redisLimiterService;
 
-    public EventController(EventService eventService) {
+    public EventController(EventService eventService, RedisLimiterService redisLimiterService) {
         this.eventService = eventService;
+        this.redisLimiterService = redisLimiterService;
     }
 
     @GetMapping("/{id}")
@@ -35,6 +38,17 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.OK).body(
                 eventDto
         );
+    }
+
+    @PostMapping("/{id}/buy")
+    public ResponseEntity<?> buyTicket(@PathVariable Long id, @RequestHeader String userId) {
+        if (!redisLimiterService.isAllowed(userId)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Too many requests. Try again later");
+        }
+
+        eventService.buyTicket(id);
+        return ResponseEntity.ok().body("The ticket was successfully purchased");
     }
 
 }

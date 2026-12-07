@@ -46,4 +46,9 @@ public class EventService {
         }
     }
 
+
+    public void buyTicket(Long id) {
+
+    }
+
 }
