@@ -9,9 +9,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -55,8 +53,16 @@ public class EventService {
         }
     }
 
-    public List<EventDto> getTop3() {
-        
+    public Map<String, Double> getTop3() {
+        Map<String, Double> result = new HashMap();
+
+        var list = redisTemplate.opsForZSet()
+                .reverseRangeWithScores("events:leaderboard", 0, 2);
+
+        for (var item : list) {
+            result.put(item.getValue(), item.getScore());
+        }
+        return result;
     }
 
 
