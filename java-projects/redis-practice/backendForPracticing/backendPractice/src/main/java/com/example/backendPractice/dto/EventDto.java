@@ -11,6 +11,8 @@ public class EventDto {
     @Getter
     private String title;
 
+    @Getter
+    @Setter
     private double price;
 
     @Getter

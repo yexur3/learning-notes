@@ -4,4 +4,4 @@ services:
     container_name: redis-backend
     ports:
       - "6379:6379"
-    command: redis-server --appendoly yes
+    command: redis-server --appendonly yes
