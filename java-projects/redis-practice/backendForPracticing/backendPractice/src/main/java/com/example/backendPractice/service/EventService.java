@@ -68,7 +68,6 @@ public class EventService {
 
     public boolean buyTicket(Long id) {
         String lockKey = "lock:event:" + id;
-        String leaderboardKey = "events:leaderboard:" + id;
 
         String lockToken = UUID.randomUUID().toString();
 
@@ -94,7 +93,7 @@ public class EventService {
             eventDto.setAvailableTickets(eventDto.getAvailableTickets() - 1);
             database.put(id, eventDto);
 
-            redisTemplate.opsForZSet().incrementScore(leaderboardKey, eventDto.getTitle(), 1);
+            redisTemplate.opsForZSet().incrementScore("events:leaderboard", eventDto.getTitle(), 1);
 
             return true;
 
