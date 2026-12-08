@@ -2,6 +2,8 @@ package com.example.backendPractice.service;
 
 import com.example.backendPractice.dto.EventDto;
 import jakarta.annotation.PostConstruct;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -17,9 +19,11 @@ public class EventService {
 
     private final Map<Long, EventDto> database = new ConcurrentHashMap<>();
     private final StringRedisTemplate redisTemplate;
+    private final CacheManager cacheManager;
 
-    public EventService(StringRedisTemplate redisTemplate) {
+    public EventService(StringRedisTemplate redisTemplate, CacheManager cacheManager) {
         this.redisTemplate = redisTemplate;
+        this.cacheManager = cacheManager;
     }
 
     @PostConstruct
@@ -37,7 +41,11 @@ public class EventService {
 
     @CachePut(value = "events", key = "#event.getId()")
     public EventDto updateEvent(EventDto event) {
-        return database.put(event.getId(), event);
+        if (!database.containsKey(event.getId())) {
+            return null;
+        }
+        database.put(event.getId(), event);
+        return event;
     }
 
     @CacheEvict(value = "events", key = "#id")
@@ -54,10 +62,12 @@ public class EventService {
     }
 
     public Map<String, Double> getTop3() {
-        Map<String, Double> result = new HashMap();
+        Map<String, Double> result = new LinkedHashMap<>();
 
         var list = redisTemplate.opsForZSet()
                 .reverseRangeWithScores("events:leaderboard", 0, 2);
+
+        if (list == null) return Map.of();  
 
         for (var item : list) {
             result.put(item.getValue(), item.getScore());
@@ -78,13 +88,13 @@ public class EventService {
             return false;
         }
 
-        EventDto eventDto = database.get(id);
-
-        if(eventDto == null) {
-            return false;
-        }
-
         try {
+            EventDto eventDto = database.get(id);
+
+            if(eventDto == null) {
+                return false;
+            }
+
             if (eventDto.getAvailableTickets() == 0) {
                 return false;
             }
@@ -92,6 +102,11 @@ public class EventService {
             Thread.sleep(3000);
             eventDto.setAvailableTickets(eventDto.getAvailableTickets() - 1);
             database.put(id, eventDto);
+
+            Cache eventsCache = cacheManager.getCache("events");
+            if (eventsCache != null) {
+                eventsCache.put(id, eventDto);
+            }
 
             redisTemplate.opsForZSet().incrementScore("events:leaderboard", eventDto.getTitle(), 1);
 
