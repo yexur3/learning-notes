@@ -8,6 +8,7 @@ public class EventDto {
     @Getter
     private Long id;
 
+    @Getter
     private String title;
 
     private double price;

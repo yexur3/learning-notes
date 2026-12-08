@@ -9,6 +9,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -54,9 +55,14 @@ public class EventService {
         }
     }
 
+    public List<EventDto> getTop3() {
+        
+    }
+
 
     public boolean buyTicket(Long id) {
         String lockKey = "lock:event:" + id;
+        String leaderboardKey = "events:leaderboard:" + id;
 
         String lockToken = UUID.randomUUID().toString();
 
@@ -81,6 +87,9 @@ public class EventService {
             Thread.sleep(3000);
             eventDto.setAvailableTickets(eventDto.getAvailableTickets() - 1);
             database.put(id, eventDto);
+
+            redisTemplate.opsForZSet().incrementScore(leaderboardKey, eventDto.getTitle(), 1);
+
             return true;
 
         } catch (InterruptedException ex) {
