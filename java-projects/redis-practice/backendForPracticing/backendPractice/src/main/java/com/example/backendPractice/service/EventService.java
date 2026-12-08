@@ -35,9 +35,9 @@ public class EventService {
         return database.get(id);
     }
 
-    @CachePut(value = "events", key = "#event.id()")
-    public void updateEvent(EventDto event) {
-        database.put(event.getId(), event);
+    @CachePut(value = "events", key = "#event.getId()")
+    public EventDto updateEvent(EventDto event) {
+        return database.put(event.getId(), event);
     }
 
     @CacheEvict(value = "events", key = "#id")

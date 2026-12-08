@@ -28,9 +28,9 @@ public class EventController {
 
     @PutMapping
     public ResponseEntity<?> updateEvent(@RequestBody EventDto eventDto) {
-        eventService.updateEvent(eventDto);
+        EventDto result = eventService.updateEvent(eventDto);
         return ResponseEntity.status(HttpStatus.OK).body(
-                "Event update successfully"
+                result
         );
     }
 
