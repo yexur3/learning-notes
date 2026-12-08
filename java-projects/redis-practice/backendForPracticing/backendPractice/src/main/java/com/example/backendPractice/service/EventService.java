@@ -5,15 +5,23 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class EventService {
 
     private final Map<Long, EventDto> database = new ConcurrentHashMap<>();
+    private final StringRedisTemplate redisTemplate;
+
+    public EventService(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
 
     @PostConstruct
     public void inserts() {
@@ -47,8 +55,43 @@ public class EventService {
     }
 
 
-    public void buyTicket(Long id) {
+    public boolean buyTicket(Long id) {
+        String lockKey = "lock:event:" + id;
 
+        String lockToken = UUID.randomUUID().toString();
+
+        Boolean acquired = redisTemplate.opsForValue()
+                .setIfAbsent(lockKey, lockToken, Duration.ofSeconds(10));
+
+        if (Boolean.FALSE.equals(acquired)) {
+            return false;
+        }
+
+        EventDto eventDto = database.get(id);
+
+        if(eventDto == null) {
+            return false;
+        }
+
+        try {
+            if (eventDto.getAvailableTickets() == 0) {
+                return false;
+            }
+
+            Thread.sleep(3000);
+            eventDto.setAvailableTickets(eventDto.getAvailableTickets() - 1);
+            database.put(id, eventDto);
+            return true;
+
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return false;
+        } finally {
+            String currentToken = redisTemplate.opsForValue().get(lockKey);
+            if (lockToken.equals(currentToken)) {
+                redisTemplate.delete(lockKey);
+            }
+        }
     }
 
 }

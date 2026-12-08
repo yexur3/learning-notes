@@ -1,6 +1,7 @@
 package com.example.backendPractice.dto;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class EventDto {
 
@@ -11,6 +12,8 @@ public class EventDto {
 
     private double price;
 
+    @Getter
+    @Setter
     private int availableTickets;
 
     public EventDto(Long id, String title, double price, int availableTickets) {
