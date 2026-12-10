@@ -1,5 +1,6 @@
 package com.example.backendPractice.practicingSeparate;
 
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,19 @@ public class ProductService {
         }
 
         return null;
+    }
+
+    @CachePut(value = "products", key = "#id")
+    public ProductDto updatePrice(Long id, double price) {
+        ProductDto productDto = db.get(id);
+
+        if (productDto == null) {
+            return null;
+        }
+
+        ProductDto dto = new ProductDto(productDto.id(), productDto.name(), price);
+        db.put(id, dto);
+        return dto;
     }
 
     
