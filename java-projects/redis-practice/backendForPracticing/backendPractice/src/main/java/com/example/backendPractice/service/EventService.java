@@ -67,7 +67,7 @@ public class EventService {
         var list = redisTemplate.opsForZSet()
                 .reverseRangeWithScores("events:leaderboard", 0, 2);
 
-        if (list == null) return Map.of();  
+        if (list == null) return Map.of();
 
         for (var item : list) {
             result.put(item.getValue(), item.getScore());
