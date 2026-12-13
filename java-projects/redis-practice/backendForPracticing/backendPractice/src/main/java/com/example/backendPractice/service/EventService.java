@@ -116,7 +116,7 @@ public class EventService {
             redisTemplate.opsForZSet().incrementScore("events:leaderboard", eventDto.getTitle(), 1);
 
             ticketEventProducer.sendTicketPurchased(
-                    new TicketPurchasedEvent(id, eventDto.getTitle(), userId, Instant.now())
+                    new TicketPurchasedEvent(id, UUID.randomUUID().toString(), eventDto.getTitle(), userId, eventDto.getPrice(), Instant.now())
             );
 
             return true;
