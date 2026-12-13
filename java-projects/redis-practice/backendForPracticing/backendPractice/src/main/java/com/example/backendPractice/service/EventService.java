@@ -1,6 +1,8 @@
 package com.example.backendPractice.service;
 
 import com.example.backendPractice.dto.EventDto;
+import com.example.backendPractice.kafka.TicketEventProducer;
+import com.example.backendPractice.kafka.TicketPurchasedEvent;
 import jakarta.annotation.PostConstruct;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -11,6 +13,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -20,10 +23,12 @@ public class EventService {
     private final Map<Long, EventDto> database = new ConcurrentHashMap<>();
     private final StringRedisTemplate redisTemplate;
     private final CacheManager cacheManager;
+    private final TicketEventProducer ticketEventProducer;
 
-    public EventService(StringRedisTemplate redisTemplate, CacheManager cacheManager) {
+    public EventService(StringRedisTemplate redisTemplate, CacheManager cacheManager, TicketEventProducer ticketEventProducer) {
         this.redisTemplate = redisTemplate;
         this.cacheManager = cacheManager;
+        this.ticketEventProducer = ticketEventProducer;
     }
 
     @PostConstruct
@@ -76,7 +81,7 @@ public class EventService {
     }
 
 
-    public boolean buyTicket(Long id) {
+    public boolean buyTicket(Long id, String userId) {
         String lockKey = "lock:event:" + id;
 
         String lockToken = UUID.randomUUID().toString();
@@ -109,6 +114,10 @@ public class EventService {
             }
 
             redisTemplate.opsForZSet().incrementScore("events:leaderboard", eventDto.getTitle(), 1);
+
+            ticketEventProducer.sendTicketPurchased(
+                    new TicketPurchasedEvent(id, eventDto.getTitle(), userId, Instant.now())
+            );
 
             return true;
 

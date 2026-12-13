@@ -49,7 +49,7 @@ public class EventController {
                     .body("Too many requests. Try again later");
         }
 
-        if (eventService.buyTicket(id)) {
+        if (eventService.buyTicket(id, userId)) {
             return ResponseEntity.ok().body("The ticket was successfully purchased");
         } else {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
