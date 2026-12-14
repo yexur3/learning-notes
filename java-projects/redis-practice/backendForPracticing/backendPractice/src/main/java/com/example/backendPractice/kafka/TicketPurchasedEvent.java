@@ -6,5 +6,5 @@ public record TicketPurchasedEvent(Long eventId,
                                    String eventUuid,
                                    String eventTitle,
                                    String userId,
-                                   double price,
+                                   Double price,
                                    Instant purchasedAt) {}

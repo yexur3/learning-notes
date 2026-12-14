@@ -23,7 +23,9 @@ public class AnalyticsConsumer {
     )
     public void handleAnalytics(TicketPurchasedEvent event) {
         Long totalSold = redisTemplate.opsForValue().increment("analytics:tickets_sold");
-        Double totalRevenue = redisTemplate.opsForValue().increment("analytics:revenue", event.price());
+
+        double price = event.price() != null ? event.price() : 0.0;
+        Double totalRevenue = redisTemplate.opsForValue().increment("analytics:revenue", price);
 
         log.info("[ANALYTICS] Event '{}' sold! Total tickets: {}, Total revenue: {}",
                 event.eventTitle(), totalSold, totalRevenue);
