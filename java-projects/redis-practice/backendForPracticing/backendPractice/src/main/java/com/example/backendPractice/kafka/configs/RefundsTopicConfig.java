@@ -8,7 +8,7 @@ import org.springframework.kafka.config.TopicBuilder;
 @Configuration
 public class RefundsTopicConfig {
 
-    private final static String KAFKA_REFUND_TOPIC = "ticket-refund";
+    public static final String KAFKA_REFUND_TOPIC = "ticket-refund";
 
     @Bean
     public NewTopic newRefundTopic() {
