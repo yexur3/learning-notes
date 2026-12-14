@@ -1,4 +1,4 @@
-package com.example.backendPractice.kafka;
+package com.example.backendPractice.kafka.events;
 
 import java.time.Instant;
 

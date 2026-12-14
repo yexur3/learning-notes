@@ -2,7 +2,7 @@ package com.example.backendPractice.service;
 
 import com.example.backendPractice.dto.EventDto;
 import com.example.backendPractice.kafka.TicketEventProducer;
-import com.example.backendPractice.kafka.TicketPurchasedEvent;
+import com.example.backendPractice.kafka.events.TicketPurchasedEvent;
 import jakarta.annotation.PostConstruct;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;

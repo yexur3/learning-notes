@@ -1,5 +1,7 @@
 package com.example.backendPractice.kafka;
 
+import com.example.backendPractice.kafka.configs.KafkaTopicConfig;
+import com.example.backendPractice.kafka.events.TicketPurchasedEvent;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 

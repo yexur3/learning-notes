@@ -1,5 +1,7 @@
-package com.example.backendPractice.kafka;
+package com.example.backendPractice.kafka.consumers;
 
+import com.example.backendPractice.kafka.configs.KafkaTopicConfig;
+import com.example.backendPractice.kafka.events.TicketPurchasedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
