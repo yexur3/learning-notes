@@ -1,15 +1,9 @@
 package com.example.backendPractice.controller;
 
-import com.example.backendPractice.kafka.configs.RefundsTopicConfig;
-import com.example.backendPractice.kafka.events.TicketRefundRequestEvent;
 import com.example.backendPractice.service.RefundService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.Instant;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/refunds")
