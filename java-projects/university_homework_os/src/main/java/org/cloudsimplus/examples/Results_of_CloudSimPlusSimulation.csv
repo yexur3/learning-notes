@@ -1,1 +1,3 @@
 short/long IoT tasks (%),all_tasks_count,scheduling_algorithm,percentage_successful_tasks,makespan,count_successful_tasks,count_short_tasks,count_long_tasks,all_tasks_lengths,all_vm_mips,all_vm_count,count_vm_0,count_vm_1,count_vm_2,count_vm_3,percentage_of_failed_tasks,count_initial_tasks,load_size,arrival_time,
+
+50/50,4500,FCFS_algorithm,79.5333,93.52,3579.0,2250,2250,2027730,100000,40,10,10,10,10,20.4667,50,50,0.5,

@@ -1,5 +1,6 @@
 package com.example.backendPractice.controller;
 
+import com.example.backendPractice.dto.RequestRefundDto;
 import com.example.backendPractice.service.RefundService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,13 +17,13 @@ public class RefundController {
     }
 
     @PostMapping
-    public ResponseEntity<?> receiveRefund(@RequestBody Long eventId, @RequestBody String userId, @RequestBody Double amount) {
-        if (!refundService.isAllowed(userId)) {
+    public ResponseEntity<?> receiveRefund(@RequestBody RequestRefundDto dto) {
+        if (!refundService.isAllowed(dto.getUserId())) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .body("Too many requests. Try again later");
         }
 
-        refundService.sendRefund(eventId, userId, amount);
+        refundService.sendRefund(dto.getEventId(), dto.getUserId(), dto.getAmount());
 
         return ResponseEntity.ok("Refund created successfully");
     }
