@@ -33,10 +33,11 @@ public class RefundProcessorConsumer {
 
         if (!Boolean.TRUE.equals(isFirstTime)) {
             log.warn("Duplicate event, but it continued: {}", event.refundUuid());
+            return;
         }
 
         if (event.amount() > 500) {
-            redisTemplate.delete("processed:refund" + event.refundUuid());
+            redisTemplate.delete("processed:refund:" + event.refundUuid());
             throw new RuntimeException("Error of payment");
         } else {
             redisTemplate.opsForValue().increment("stats:refund_amount", event.amount());
