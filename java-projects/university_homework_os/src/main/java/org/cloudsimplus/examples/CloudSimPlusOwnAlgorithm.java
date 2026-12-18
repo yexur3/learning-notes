@@ -1072,30 +1072,38 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
             submitCloudletsFCFSAlgorithm(broker0, cloudletList, vmList, currentTime);
         } else if (SettingOfSimulation.SCHEDULING_ALGORITHM == "Greedy_algorithm") {
             submitCloudletsGreedyAlgorithm(broker0, cloudletList, vmList, currentTime);
-        } else if (SettingOfSimulation.SCHEDULING_ALGORITHM == "Own_algorithm") {
+        } else if (SettingOfSimulation.SCHEDULING_ALGORITHM == "Sapa_algorithm") {
             submitCloudletsOwnAlgorithm(broker0, cloudletList, vmList, currentTime);
         }
     }
 
+    private static double[] nextFree;
+
     public static void submitCloudletsOwnAlgorithm(DatacenterBrokerSimple broker0, List<Cloudlet_IoT> cloudletList, List<Vm> vmList, double currentTime) {
-        List<Cloudlet_IoT> remainingCloudlets = new ArrayList<>(cloudletList);
         List<Cloudlet_IoT> scheduledCloudlets = new ArrayList<>();
 
-        while (!remainingCloudlets.isEmpty()) {
-            Cloudlet_IoT selectedCloudlet = null;
+        if (nextFree == null) {
+            nextFree = new double[vmList.size()];
+        }
+        System.out.println("batch t=" + currentTime + " size=" + cloudletList.size());
 
-            for (int j = 0; j < remainingCloudlets.size(); j++) {
-                for (int i = 0; i < vmList.size(); i++) {
-                    selectedCloudlet = remainingCloudlets.get(j);
+        for (Cloudlet_IoT c : cloudletList) {
+            double bestFinish = Double.MAX_VALUE;
+            int bestIndex = 0;
+
+            for (int i = 0; i < vmList.size(); i++) {
+                Vm vm = vmList.get(i);
+                double start = Math.max(currentTime, nextFree[i]);
+                double finish = start + c.getLength() / vm.getMips();
+                if (finish < bestFinish) {
+                    bestFinish = finish;
+                    bestIndex = i;
                 }
             }
 
-            if (selectedCloudlet != null) {
-                System.out.println("Uloha s ID " + selectedCloudlet.getCloudletID() +" a dlzkou " + selectedCloudlet.getLength() );
-                broker0.submitCloudlet(selectedCloudlet);
-                scheduledCloudlets.add(selectedCloudlet);
-                remainingCloudlets.remove(selectedCloudlet);
-            }
+            broker0.submitCloudlet(c);
+            broker0.bindCloudletToVm(c, vmList.get(bestIndex));
+            nextFree[bestIndex] = bestFinish;
         }
     }
 
