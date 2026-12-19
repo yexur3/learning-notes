@@ -1088,7 +1088,6 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
         if (nextFree == null) {
             nextFree = new double[vmList.size()];
         }
-        System.out.println("batch t=" + currentTime + " size=" + cloudletList.size());
 
         List<Cloudlet_IoT> sortedCloudlets = new ArrayList<>(cloudletList);
         sortedCloudlets.sort(Comparator.comparing(Cloudlet_IoT::getLength).reversed());
