@@ -1081,6 +1081,10 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
     private static final double TICK = 0.109;
 
     public static void submitCloudletsOwnAlgorithm(DatacenterBrokerSimple broker0, List<Cloudlet_IoT> cloudletList, List<Vm> vmList, double currentTime) {
+        if (currentTime == 0.0) {
+            broker0.getSimulation().terminateAt(150);
+        }
+
         if (nextFree == null) {
             nextFree = new double[vmList.size()];
         }
@@ -1093,7 +1097,7 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
             for (int i = 0; i < vmList.size(); i++) {
                 Vm vm = vmList.get(i);
                 double start = Math.max(currentTime, nextFree[i]);
-                double finish = start + Math.ceil((c.getLength() / vm.getMips()) / TICK) * TICK;
+                double finish = start + (Math.ceil((c.getLength() / vm.getMips()) / TICK) + 1) * TICK;
                 if (finish < bestFinish) {
                     bestFinish = finish;
                     bestIndex = i;
