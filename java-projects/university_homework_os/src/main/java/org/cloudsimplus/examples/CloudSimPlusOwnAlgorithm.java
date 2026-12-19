@@ -1090,7 +1090,10 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
         }
         System.out.println("batch t=" + currentTime + " size=" + cloudletList.size());
 
-        for (Cloudlet_IoT c : cloudletList) {
+        List<Cloudlet_IoT> sortedCloudlets = new ArrayList<>(cloudletList);
+        sortedCloudlets.sort(Comparator.comparing(Cloudlet_IoT::getLength).reversed());
+
+        for (Cloudlet_IoT c : sortedCloudlets) {
             double bestFinish = Double.MAX_VALUE;
             int bestIndex = 0;
 
