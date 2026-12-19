@@ -1077,50 +1077,59 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
         }
     }
 
-    // TODO: краще розписати всі коментарі
-    // масив який створений для того, щоб вести облік часу закінчення задач на певній віртуальній машині
+    // dynamicky algoritmus mct (minimalny cas dokoncenia) s modelom taktov simulatora
+    // kazdu ulohu priradime na vm, na ktorom sa dokonci najskor, davku uloh zoradime od najdlhsej
+    // pole, v ktorom si pre kazdy vm evidujeme cas, kedy sa uvolni (dokonci vsetky doteraz priradene ulohy)
+    // index v poli je cislo vm
     private static double[] nextFree;
-    // припускаю що CloudSim+ працює по тіках, так само як і працює CloudSim
+    // predpokladam, ze cloudsim plus pracuje v taktoch, rovnako ako cloudsim
+    // hodnota 0.109 s je priblizna, zistena pozorovanim vystupu simulacie
     private static final double TICK = 0.109;
 
     public static void submitCloudletsOwnAlgorithm(DatacenterBrokerSimple broker0, List<Cloudlet_IoT> cloudletList, List<Vm> vmList, double currentTime) {
-        // це написано для того, щоб якщо швидко розпарсимо задачі, то щоб симуляція сразу не закінчувалась, а дочекалась коли прийдуть нові задачі
+        // ak by sa vsetky ulohy davky dokoncili skor, nez pride dalsia davka, nebudu ziadne udalosti
+        // a simulacia by sa predcasne skoncila, preto ju drzime nazive do 150 s
         if (currentTime == 0.0) {
             broker0.getSimulation().terminateAt(150);
         }
 
-        // створюємо новий масив якщо його немає
-        // цей масив треба для того, щоб зберігати індекс віртуальної машини й час коли вона закінчить виконувати завдання які у неї є
+        // pole vytvorime len raz, pri prvom volani metody
+        // potrebujeme ho na to, aby sme pre kazdy vm vedeli, kedy sa uvolni
         if (nextFree == null) {
             nextFree = new double[vmList.size()];
         }
 
-        // відсортовуємо список задач для того, щоб правильно реалізувати алгоритм Max-Min
-        // для цього створюємо нову копію списку і відсортовуємо ці задачі в цьому новому списку
+        // davku zoradime od najdlhsej ulohy po najkratsiu (napad z algoritmov max-min / lpt),
+        // aby dlhe ulohy dostali najrychlejsie vm ako prve
+        // zoradujeme kopiu zoznamu, povodny zoznam nechavame bez zmeny
         List<Cloudlet_IoT> sortedCloudlets = new ArrayList<>(cloudletList);
         sortedCloudlets.sort(Comparator.comparing(Cloudlet_IoT::getLength).reversed());
 
-        // проходимо по черзі по кожній задачі й вибираємо для якої ВМ ми приділимо цю задачу
-        // вибираємо той ВМ, де задача закінчиться найраніше
+        // postupne prechadzame kazdu ulohu a vyberame, na ktory vm ju priradime
+        // vyberame vm, na ktorom sa uloha dokonci najskor
         for (Cloudlet_IoT c : sortedCloudlets) {
+            // najlepsi (najmensi) cas dokoncenia, ktory sme zatial nasli, a cislo vm, na ktorom sa dosiahol
             double bestFinish = Double.MAX_VALUE;
             int bestIndex = 0;
 
             for (int i = 0; i < vmList.size(); i++) {
                 Vm vm = vmList.get(i);
+                // [+] uloha moze zacat najskor v aktualnom case a najskor ked sa vm uvolni (podla toho, co nastane neskor)
                 double start = Math.max(currentTime, nextFree[i]);
-                // тут припускаю що CloudSim+ працює так само по тіках + задача займає час який треба на її виконання і до цього додаємо ще один тік
+                // cas vykonavania ulohy zaokruhlime nahor na cely pocet taktov (predpokladam, ze cloudsim plus
+                // pracuje rovnako v taktoch) a k tomu pridame este jeden takt
                 double finish = start + (Math.ceil((c.getLength() / vm.getMips()) / TICK) + 1) * TICK;
+                // ak je tento vm lepsi ako doterajsi najlepsi, zapamatame si ho
                 if (finish < bestFinish) {
                     bestFinish = finish;
                     bestIndex = i;
                 }
             }
 
-            // приділяємо ВМ задачу
+            // priradime ulohu na vybrany vm
             broker0.submitCloudlet(c);
             broker0.bindCloudletToVm(c, vmList.get(bestIndex));
-            // записуємо в наш масив для певного ВМ час його завершення
+            // do pola zapiseme pre vybrany vm cas, kedy sa uvolni (cas dokoncenia tejto ulohy)
             nextFree[bestIndex] = bestFinish;
         }
     }
