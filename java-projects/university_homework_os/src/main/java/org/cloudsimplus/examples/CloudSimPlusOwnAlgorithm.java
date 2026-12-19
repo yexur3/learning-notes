@@ -1077,21 +1077,31 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
         }
     }
 
+    // TODO: краще розписати всі коментарі
+    // масив який створений для того, щоб вести облік часу закінчення задач на певній віртуальній машині
     private static double[] nextFree;
+    // припускаю що CloudSim+ працює по тіках, так само як і працює CloudSim
     private static final double TICK = 0.109;
 
     public static void submitCloudletsOwnAlgorithm(DatacenterBrokerSimple broker0, List<Cloudlet_IoT> cloudletList, List<Vm> vmList, double currentTime) {
+        // це написано для того, щоб якщо швидко розпарсимо задачі, то щоб симуляція сразу не закінчувалась, а дочекалась коли прийдуть нові задачі
         if (currentTime == 0.0) {
             broker0.getSimulation().terminateAt(150);
         }
 
+        // створюємо новий масив якщо його немає
+        // цей масив треба для того, щоб зберігати індекс віртуальної машини й час коли вона закінчить виконувати завдання які у неї є
         if (nextFree == null) {
             nextFree = new double[vmList.size()];
         }
 
+        // відсортовуємо список задач для того, щоб правильно реалізувати алгоритм Max-Min
+        // для цього створюємо нову копію списку і відсортовуємо ці задачі в цьому новому списку
         List<Cloudlet_IoT> sortedCloudlets = new ArrayList<>(cloudletList);
         sortedCloudlets.sort(Comparator.comparing(Cloudlet_IoT::getLength).reversed());
 
+        // проходимо по черзі по кожній задачі й вибираємо для якої ВМ ми приділимо цю задачу
+        // вибираємо той ВМ, де задача закінчиться найраніше
         for (Cloudlet_IoT c : sortedCloudlets) {
             double bestFinish = Double.MAX_VALUE;
             int bestIndex = 0;
@@ -1099,6 +1109,7 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
             for (int i = 0; i < vmList.size(); i++) {
                 Vm vm = vmList.get(i);
                 double start = Math.max(currentTime, nextFree[i]);
+                // тут припускаю що CloudSim+ працює так само по тіках + задача займає час який треба на її виконання і до цього додаємо ще один тік
                 double finish = start + (Math.ceil((c.getLength() / vm.getMips()) / TICK) + 1) * TICK;
                 if (finish < bestFinish) {
                     bestFinish = finish;
@@ -1106,8 +1117,10 @@ public static boolean clasifyIoTTask(Cloudlet_IoT cloudletIoT, int limitValue){
                 }
             }
 
+            // приділяємо ВМ задачу
             broker0.submitCloudlet(c);
             broker0.bindCloudletToVm(c, vmList.get(bestIndex));
+            // записуємо в наш масив для певного ВМ час його завершення
             nextFree[bestIndex] = bestFinish;
         }
     }
