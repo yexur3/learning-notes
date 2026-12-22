@@ -2,10 +2,7 @@ package com.example.practice.controllers;
 
 import com.example.practice.dto.EventDto;
 import com.example.practice.services.EventService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -28,5 +25,12 @@ public class EventController {
     public EventDto getOneEventById(@PathVariable Long id) {
         return eventService.getOneEventById(id);
     }
+
+    @PostMapping
+    public EventDto createEvent(@RequestBody EventDto eventDto) {
+        return eventService.createEvent(eventDto);
+    }
+
+    
 
 }
