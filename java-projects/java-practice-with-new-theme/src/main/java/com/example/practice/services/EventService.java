@@ -65,6 +65,27 @@ public class EventService {
         return eventDto;
     }
 
+    @CacheEvict(value = "events", key = "#id")
+    public EventDto changeEvent(Long id, EventDto eventDto) {
+        Optional<Event> optEvent = eventRepository.getEventById(id);
+
+        if (optEvent.isEmpty()) throw new NoSuchElementException("Event with id " + id + " not founded");
+
+        Event event = optEvent.get();
+
+        event.setName(eventDto.name());
+        event.setDate(eventDto.date());
+        event.setTotalSeats(eventDto.totalSeats());
+
+        eventRepository.save(event);
+
+        return eventDto;
+    }
+
+    public String getViews(Long id) {
+        return redisTemplate.opsForValue().get("event_watching:" + id);
+    }
+
     public void registerView(Long id) {
         redisTemplate.opsForValue().increment("event_watching:" + id);
     }

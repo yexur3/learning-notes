@@ -33,6 +33,14 @@ public class EventController {
         return eventService.createEvent(eventDto);
     }
 
+    @PutMapping("/{id}")
+    public EventDto updateEvent(@PathVariable Long id, @RequestBody EventDto eventDto) {
+        return eventService.changeEvent(id, eventDto);
+    }
 
+    @GetMapping("/{id}/views")
+    public String getViews(@PathVariable Long id) {
+        return eventService.getViews(id);
+    }
 
 }
