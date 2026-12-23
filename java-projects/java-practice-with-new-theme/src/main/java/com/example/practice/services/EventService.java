@@ -45,8 +45,6 @@ public class EventService {
         Optional<Event> optEvent = eventRepository.getEventById(id);
 
         if (optEvent.isEmpty()) return null;
-        
-        registerView(id);
 
         return new EventDto(optEvent.get().getName(), optEvent.get().getDate(), optEvent.get().getTotalSeats());
     }

@@ -23,7 +23,9 @@ public class EventController {
 
     @GetMapping("/{id}")
     public EventDto getOneEventById(@PathVariable Long id) {
-        return eventService.getOneEventById(id);
+        EventDto event = eventService.getOneEventById(id);
+        eventService.registerView(id);
+        return event;
     }
 
     @PostMapping
