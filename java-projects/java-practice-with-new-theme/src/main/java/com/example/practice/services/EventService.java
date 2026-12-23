@@ -41,7 +41,7 @@ public class EventService {
         return result;
     }
 
-    @Cacheable(value = "events", key = "#id")
+    @Cacheable(value = "event", key = "#id")
     public EventDto getOneEventById(Long id) {
         Optional<Event> optEvent = eventRepository.getEventById(id);
 
@@ -50,7 +50,7 @@ public class EventService {
         return new EventDto(optEvent.get().getName(), optEvent.get().getDate(), optEvent.get().getTotalSeats());
     }
 
-    @CacheEvict(value = "events", allEntries = true)
+    @CacheEvict(value = {"events", "event"}, allEntries = true)
     public EventDto createEvent(EventDto eventDto) {
         if (eventDto == null) {
             throw new IllegalArgumentException("There is no data to save");
@@ -65,7 +65,7 @@ public class EventService {
         return eventDto;
     }
 
-    @CacheEvict(value = "events", key = "#id")
+    @CacheEvict(value = {"events", "event"}, allEntries = true)
     public EventDto changeEvent(Long id, EventDto eventDto) {
         Optional<Event> optEvent = eventRepository.getEventById(id);
 
