@@ -40,15 +40,13 @@ public class EventService {
         return result;
     }
 
-    @CachePut(value = "events", key = "#id")
+    @Cacheable(value = "events", key = "#id")
     public EventDto getOneEventById(Long id) {
         Optional<Event> optEvent = eventRepository.getEventById(id);
 
-        if (optEvent.isEmpty()) {
-            return null;
-        }
-
-        redisTemplate.opsForValue().increment("event_watching:" + id, 1);
+        if (optEvent.isEmpty()) return null;
+        
+        registerView(id);
 
         return new EventDto(optEvent.get().getName(), optEvent.get().getDate(), optEvent.get().getTotalSeats());
     }
@@ -70,6 +68,10 @@ public class EventService {
         }
 
         return eventDto;
+    }
+
+    public void registerView(Long id) {
+        redisTemplate.opsForValue().increment("event_watching:" + id);
     }
 
 }

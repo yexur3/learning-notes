@@ -31,6 +31,6 @@ public class EventController {
         return eventService.createEvent(eventDto);
     }
 
-    
+
 
 }
