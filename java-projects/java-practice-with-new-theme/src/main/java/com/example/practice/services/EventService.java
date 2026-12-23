@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -44,14 +45,15 @@ public class EventService {
     public EventDto getOneEventById(Long id) {
         Optional<Event> optEvent = eventRepository.getEventById(id);
 
-        if (optEvent.isEmpty()) return null;
+        if (optEvent.isEmpty()) throw new NoSuchElementException("Event with id " + id + " not founded");
 
         return new EventDto(optEvent.get().getName(), optEvent.get().getDate(), optEvent.get().getTotalSeats());
     }
 
+    @CacheEvict(value = "events", allEntries = true)
     public EventDto createEvent(EventDto eventDto) {
         if (eventDto == null) {
-            return null;
+            throw new IllegalArgumentException("There is no data to save");
         }
 
         Event event = new Event();
@@ -59,11 +61,6 @@ public class EventService {
         event.setDate(eventDto.date());
         event.setTotalSeats(eventDto.totalSeats());
         eventRepository.save(event);
-
-        Cache cache = cacheManager.getCache("events");
-        if (cache != null) {
-            cache.put(event.getId(), event);
-        }
 
         return eventDto;
     }
