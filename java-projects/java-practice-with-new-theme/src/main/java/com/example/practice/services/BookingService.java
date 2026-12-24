@@ -7,6 +7,8 @@ import com.example.practice.producer.BookingEventProducer;
 import com.example.practice.repository.BookingRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 public class BookingService {
 
@@ -28,6 +30,22 @@ public class BookingService {
         bookingEventProducer.send(new BookingEvent(booking.getId(), booking.getEventId(), "CREATED"));
 
         return booking.getId();
+    }
+
+    public void deleteBooking(Long id){
+        Optional<Booking> optionalBooking = bookingRepository.findById(id);
+
+        if (optionalBooking.isEmpty()) {
+            return;
+        }
+
+        Booking booking = optionalBooking.get();
+
+        booking.setStatus("CANCELED");
+
+        bookingEventProducer.send(new BookingEvent(booking.getId(), booking.getEventId(), "CANCELED"));
+
+        bookingRepository.save(booking);
     }
 
 }
