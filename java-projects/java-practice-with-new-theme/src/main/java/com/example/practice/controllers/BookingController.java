@@ -18,8 +18,8 @@ public class BookingController {
     }
 
     @PostMapping
-    public void createBooking(@RequestBody CreateBookingRequest request) {
-        bookingService.createBooking(request);
+    public Long createBooking(@RequestBody CreateBookingRequest request) {
+        return bookingService.createBooking(request);
     }
 
 }
