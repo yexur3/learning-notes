@@ -5,7 +5,9 @@ import com.example.practice.entity.Booking;
 import com.example.practice.event.BookingEvent;
 import com.example.practice.producer.BookingEventProducer;
 import com.example.practice.repository.BookingRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -24,7 +26,7 @@ public class BookingService {
         Booking booking = new Booking();
         booking.setEventId(request.getEventId());
         booking.setEmail(request.getEmail());
-        booking.setStatus(request.getStatus());
+        booking.setStatus("CREATED");
         bookingRepository.save(booking);
 
         bookingEventProducer.send(new BookingEvent(booking.getId(), booking.getEventId(), "CREATED"));
@@ -33,19 +35,18 @@ public class BookingService {
     }
 
     public void deleteBooking(Long id){
-        Optional<Booking> optionalBooking = bookingRepository.findById(id);
+        Booking booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Booking not found"
+                ));
 
-        if (optionalBooking.isEmpty()) {
-            return;
-        }
-
-        Booking booking = optionalBooking.get();
+        if (booking.getStatus().equals("CANCELED")) return;
 
         booking.setStatus("CANCELED");
 
-        bookingEventProducer.send(new BookingEvent(booking.getId(), booking.getEventId(), "CANCELED"));
-
         bookingRepository.save(booking);
+
+        bookingEventProducer.send(new BookingEvent(booking.getId(), booking.getEventId(), "CANCELED"));
     }
 
 }

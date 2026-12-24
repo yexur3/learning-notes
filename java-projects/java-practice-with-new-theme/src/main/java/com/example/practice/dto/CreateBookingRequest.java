@@ -7,6 +7,5 @@ public class CreateBookingRequest {
 
     private Long eventId;
     private String email;
-    private String status;
 
 }

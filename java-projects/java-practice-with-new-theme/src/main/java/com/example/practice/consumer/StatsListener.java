@@ -15,5 +15,5 @@ public class StatsListener {
     public void handle(BookingEvent event) {
         log.info("STATS: booking {} {}", event.bookingId(), event.status());
     }
-    
+
 }
