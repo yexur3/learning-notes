@@ -27,4 +27,12 @@ public class OrderController {
         return ResponseEntity.ok(orderService.createOrder(request));
     }
 
+    @GetMapping("/{orderId}")
+    public ResponseEntity<?> getOrderStatus(@PathVariable Long orderId, @RequestHeader String clientId) {
+        if (!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
+        return ResponseEntity.ok(orderService.getStatusOfOrder(orderId));
+    }
+
 }

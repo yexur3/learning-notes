@@ -8,6 +8,9 @@ import com.example.soloPractice.repositories.OrderRepository;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
 @Service
 public class OrderService {
 
@@ -33,6 +36,16 @@ public class OrderService {
         kafkaTemplate.send("order_events", orderEvent.orderId(), orderEvent);
 
         return orderEvent.orderId();
+    }
+
+    public Status getStatusOfOrder(Long orderId) {
+        Optional<Order> orderOpt = orderRepository.findById(orderId);
+
+        if (orderOpt.isEmpty()) throw new NoSuchElementException("There is no order with id " + orderId);
+
+        Order order = orderOpt.get();
+
+        return order.getStatus();
     }
 
 }
