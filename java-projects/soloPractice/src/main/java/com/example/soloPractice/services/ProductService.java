@@ -59,6 +59,21 @@ public class ProductService {
         return new ProductDto(product.getName(), product.getPrice(), product.getStock());
     }
 
+    @CacheEvict(value = {"product", "products"}, allEntries = true)
+    public ProductDto updateProduct(Long id, ProductRequest productRequest) {
+        Optional<Product> optProduct = productRepository.findById(id);
+
+        if (optProduct.isEmpty()) throw new NoSuchElementException("There is no product with id " + id);
+
+        Product product = optProduct.get();
+        product.setName(productRequest.getName());
+        product.setPrice(productRequest.getPrice());
+        product.setStock(productRequest.getStock());
+        productRepository.save(product);
+
+        return new ProductDto(product.getName(), product.getPrice(), product.getStock());
+    }
+
     public void registerView(Long id) {
         redisTemplate.opsForValue().increment("product_views:" + id);
     }

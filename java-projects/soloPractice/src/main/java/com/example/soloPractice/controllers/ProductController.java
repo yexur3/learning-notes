@@ -8,9 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.http.HttpClient;
-import java.util.List;
-
 @RestController
 @RequestMapping("/products")
 public class ProductController {
@@ -55,6 +52,14 @@ public class ProductController {
                 .body("Too many requests. Try again later");
 
         return ResponseEntity.ok(productService.createProduct(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody ProductRequest request, @RequestHeader String clientId) {
+        if (!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
+        return ResponseEntity.ok(productService.updateProduct(id, request));
     }
 
 }
