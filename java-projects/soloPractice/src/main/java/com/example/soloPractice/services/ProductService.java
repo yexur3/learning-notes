@@ -47,4 +47,8 @@ public class ProductService {
         redisTemplate.opsForValue().increment("product_views:" + id);
     }
 
+    public String getViews(Long id) {
+        return redisTemplate.opsForValue().get("product_views:" + id);
+    }
+
 }

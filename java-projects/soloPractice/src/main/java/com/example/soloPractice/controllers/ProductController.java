@@ -40,4 +40,12 @@ public class ProductController {
         return ResponseEntity.ok(dto);
     }
 
+    @GetMapping("/{id}/views")
+    public ResponseEntity<String> getProductViews(@PathVariable Long id, @RequestHeader String clientId) {
+        if (!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
+        return ResponseEntity.ok(productService.getViews(id));
+    }
+
 }
