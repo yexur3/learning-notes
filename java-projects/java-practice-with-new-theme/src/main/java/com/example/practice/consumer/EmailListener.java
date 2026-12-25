@@ -14,6 +14,7 @@ public class EmailListener {
     @KafkaListener(topics = "booking-events", groupId = "emails")
     public void handle(BookingEvent event) {
         log.info("Mail: booking {} {}", event.bookingId(), event.status());
+        throw new RuntimeException("mail server is down");
     }
 
 }
