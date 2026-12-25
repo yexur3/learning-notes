@@ -1,8 +1,10 @@
 package com.example.soloPractice.services;
 
 import com.example.soloPractice.dto.ProductDto;
+import com.example.soloPractice.dto.ProductRequest;
 import com.example.soloPractice.entity.Product;
 import com.example.soloPractice.repositories.ProductRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,20 @@ public class ProductService {
         if (optProduct.isEmpty()) throw new NoSuchElementException("There is no product with id " + id);
 
         Product product = optProduct.get();
+
+        return new ProductDto(product.getName(), product.getPrice(), product.getStock());
+    }
+
+    @CacheEvict(value = {"product", "products"}, allEntries = true)
+    public ProductDto createProduct(ProductRequest request) {
+        if (request == null) throw new IllegalArgumentException("There is no data");
+
+        Product product = new Product();
+        product.setName(request.getName());
+        product.setPrice(request.getPrice());
+        product.setStock(request.getStock());
+
+        productRepository.save(product);
 
         return new ProductDto(product.getName(), product.getPrice(), product.getStock());
     }

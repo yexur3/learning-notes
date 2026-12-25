@@ -1,6 +1,7 @@
 package com.example.soloPractice.controllers;
 
 import com.example.soloPractice.dto.ProductDto;
+import com.example.soloPractice.dto.ProductRequest;
 import com.example.soloPractice.services.ProductService;
 import com.example.soloPractice.services.RateLimiter;
 import org.springframework.http.HttpStatus;
@@ -46,6 +47,14 @@ public class ProductController {
                 .body("Too many requests. Try again later");
 
         return ResponseEntity.ok(productService.getViews(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<?> createProduct(@RequestBody ProductRequest request, @RequestHeader String clientId) {
+        if (!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
+        return ResponseEntity.ok(productService.createProduct(request));
     }
 
 }
