@@ -2,11 +2,12 @@ package com.example.soloPractice.controllers;
 
 import com.example.soloPractice.dto.ProductDto;
 import com.example.soloPractice.services.ProductService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.soloPractice.services.RateLimiter;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.net.http.HttpClient;
 import java.util.List;
 
 @RestController
@@ -14,21 +15,29 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final RateLimiter rateLimiter;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, RateLimiter rateLimiter) {
         this.productService = productService;
+        this.rateLimiter = rateLimiter;
     }
 
     @GetMapping
-    public List<ProductDto> getAllProducts() {
-        return productService.getAllProducts();
+    public ResponseEntity<?> getAllProducts(@RequestHeader String clientId) {
+        if(!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
+        return ResponseEntity.ok(productService.getAllProducts());
     }
 
     @GetMapping("/{id}")
-    public ProductDto getProductById(@PathVariable Long id) {
+    public ResponseEntity<?> getProductById(@PathVariable Long id, @RequestHeader String clientId) {
+        if (!rateLimiter.isAllowed(clientId)) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body("Too many requests. Try again later");
+
         ProductDto dto = productService.getProductById(id);
         productService.registerView(id);
-        return dto;
+        return ResponseEntity.ok(dto);
     }
 
 }
