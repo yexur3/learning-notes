@@ -2,6 +2,7 @@ package com.example.soloPractice.services;
 
 import com.example.soloPractice.dto.OrderRequest;
 import com.example.soloPractice.entity.Order;
+import com.example.soloPractice.enums.Status;
 import com.example.soloPractice.event.OrderEvent;
 import com.example.soloPractice.repositories.OrderRepository;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -23,7 +24,7 @@ public class OrderService {
 
         Order order = new Order();
         order.setQuantity(orderRequest.getQuantity());
-        order.setStatus(orderRequest.getStatus());
+        order.setStatus(Status.CREATED);
         order.setProductId(orderRequest.getProductId());
         orderRepository.save(order);
 
