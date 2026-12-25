@@ -23,7 +23,7 @@ public class RateLimiter {
             redisTemplate.expire(key, Duration.ofMinutes(2));
         }
 
-        return count != null || count <= 5;
+        return count == null || count <= 5;
     }
 
 }
