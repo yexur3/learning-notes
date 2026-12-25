@@ -43,7 +43,7 @@ public class StatsOrderConsumer {
         order.setQuantity(order.getQuantity() - event.quantity());
         order.setStatus(Status.CONFIRMED);
         orderRepository.save(order);
-        
+
         log.info("Stock: Order successful {} {}", order.getId(), order.getStatus());
     }
 
